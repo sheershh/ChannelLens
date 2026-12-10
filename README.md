@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/sheershh/ChannelLens/actions/workflows/ci.yml/badge.svg)](https://github.com/sheershh/ChannelLens/actions/workflows/ci.yml)
 
-**Live demo: [channellens.vercel.app](https://channellens.vercel.app)** (runs on fictional demo channels)
+**Live: [channellens.vercel.app](https://channellens.vercel.app)** (real YouTube data via the YouTube Data API)
 
 Full-stack YouTube channel analytics. Look up any channel, compare up to four side by side,
 keep a watchlist, and track subscriber and view growth over time from daily snapshots.
