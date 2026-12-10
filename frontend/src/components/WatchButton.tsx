@@ -48,7 +48,7 @@ export default function WatchButton({ channelId }: { channelId: string }) {
       >
         {watching ? "✓ On your watchlist" : "+ Add to watchlist"}
       </button>
-      {error && <span className="text-xs text-red-300">{error}</span>}
+      {error && <span className="text-xs text-negative">{error}</span>}
     </span>
   );
 }

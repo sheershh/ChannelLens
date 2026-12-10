@@ -78,13 +78,13 @@ export default function SearchBox({
       </form>
 
       {examples.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
-          Try
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-graphite">
+          <span>Try</span>
           {examples.map((ex) => (
             <button
               key={ex}
               type="button"
-              className="rounded-full border border-white/10 px-2.5 py-1 text-zinc-300 hover:border-red-400/50 hover:text-white"
+              className="min-h-8 rounded-md border border-rule bg-panel px-2.5 py-1 font-medium text-ink transition-colors hover:border-cobalt hover:text-cobalt"
               onClick={() => {
                 setQuery(ex);
                 run(ex);
@@ -97,19 +97,19 @@ export default function SearchBox({
       )}
 
       {error && (
-        <p role="alert" className="mt-3 text-sm text-red-300">
+        <p role="alert" className="mt-3 text-sm text-negative">
           {error}
         </p>
       )}
 
       {results && (
-        <ul className="mt-3 divide-y divide-white/5 overflow-hidden rounded-xl border border-white/10 bg-zinc-950/80">
-          {results.length === 0 && <li className="px-4 py-3 text-sm text-zinc-400">No channels found.</li>}
+        <ul className="mt-3 divide-y divide-rule-soft overflow-hidden rounded-lg border border-rule bg-panel">
+          {results.length === 0 && <li className="px-4 py-3 text-sm text-graphite">No channels found. Try an @handle or paste the channel link.</li>}
           {results.map((r) => (
             <li key={r.id}>
               <button
                 type="button"
-                className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-white/5"
+                className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-cobalt-soft"
                 onClick={() => {
                   setResults(null);
                   onSelect(r);
@@ -117,8 +117,8 @@ export default function SearchBox({
               >
                 <Avatar src={r.thumbnail_url} name={r.title} size={36} />
                 <span className="min-w-0">
-                  <span className="block truncate font-medium text-zinc-100">{r.title}</span>
-                  {r.description && <span className="block truncate text-xs text-zinc-500">{r.description}</span>}
+                  <span className="block truncate font-semibold text-ink">{r.title}</span>
+                  {r.description && <span className="block truncate text-xs text-graphite">{r.description}</span>}
                 </span>
               </button>
             </li>

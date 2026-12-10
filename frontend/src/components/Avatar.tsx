@@ -4,7 +4,7 @@ export default function Avatar({ src, name, size = 40 }: { src: string | null; n
   if (!src) {
     return (
       <span
-        className="inline-flex shrink-0 items-center justify-center rounded-full bg-red-500/20 font-semibold text-red-200"
+        className="inline-flex shrink-0 items-center justify-center rounded-full bg-cobalt-soft font-semibold text-cobalt-deep"
         style={{ width: size, height: size, fontSize: size * 0.42 }}
         aria-hidden
       >
@@ -19,7 +19,7 @@ export default function Avatar({ src, name, size = 40 }: { src: string | null; n
       width={size}
       height={size}
       unoptimized
-      className="shrink-0 rounded-full bg-white/5 object-cover"
+      className="shrink-0 rounded-full bg-rule-soft object-cover"
       style={{ width: size, height: size }}
     />
   );

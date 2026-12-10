@@ -22,10 +22,14 @@ export default function VideoTable({
   sort: SortKey;
   onSort: (k: SortKey) => void;
 }) {
-  const header = (key: SortKey, label: string, align = "text-right") => (
-    <th className={`px-3 py-2 font-medium ${align}`} aria-sort={sort === key ? "descending" : "none"}>
+  // Columns marked `wide` only appear from the sm breakpoint; on a phone the publish date moves under the title.
+  const header = (key: SortKey, label: string, wide = false) => (
+    <th
+      className={`px-2 py-2.5 text-right font-medium sm:px-3 ${wide ? "hidden sm:table-cell" : ""}`}
+      aria-sort={sort === key ? "descending" : "none"}
+    >
       <button
-        className={`uppercase tracking-wide hover:text-zinc-200 ${sort === key ? "text-zinc-100" : ""}`}
+        className={`whitespace-nowrap transition-colors hover:text-ink ${sort === key ? "font-semibold text-ink" : ""}`}
         onClick={() => onSort(key)}
       >
         {label}
@@ -36,26 +40,26 @@ export default function VideoTable({
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] text-sm">
-        <thead className="text-xs uppercase tracking-wide text-zinc-500">
-          <tr className="border-b border-white/10">
-            <th className="px-3 py-2 text-left font-medium">Video</th>
-            {header("published_at", "Published")}
-            <th className="px-3 py-2 text-right font-medium">Length</th>
+      <table className="w-full text-sm">
+        <thead className="text-graphite">
+          <tr className="border-b border-rule">
+            <th className="px-2 py-2.5 text-left font-medium sm:px-3">Video</th>
+            {header("published_at", "Published", true)}
+            <th className="hidden px-3 py-2.5 text-right font-medium md:table-cell">Length</th>
             {header("views", "Views")}
-            <th className="px-3 py-2 text-right font-medium">Likes</th>
+            <th className="hidden px-3 py-2.5 text-right font-medium md:table-cell">Likes</th>
             {header("engagement_rate", "Engagement")}
           </tr>
         </thead>
         <tbody>
           {sortVideos(videos, sort).map((v) => (
-            <tr key={v.id} className="border-b border-white/5 hover:bg-white/[0.02]">
-              <td className="px-3 py-2">
+            <tr key={v.id} className="border-b border-rule-soft last:border-b-0 hover:bg-paper">
+              <td className="px-2 py-2.5 sm:px-3">
                 <a
                   href={`https://www.youtube.com/watch?v=${v.id}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-3 hover:text-white"
+                  className="group flex items-center gap-3"
                 >
                   {v.thumbnail_url ? (
                     <Image
@@ -64,24 +68,31 @@ export default function VideoTable({
                       width={80}
                       height={45}
                       unoptimized
-                      className="h-[45px] w-[80px] shrink-0 rounded-md bg-white/5 object-cover"
+                      className={`hidden h-[45px] w-20 shrink-0 rounded bg-rule-soft object-cover sm:block ${
+                        v.id === topId ? "ring-2 ring-tally ring-offset-1" : ""
+                      }`}
                     />
                   ) : null}
-                  <span className="line-clamp-2 text-zinc-200">
-                    {v.title}
-                    {v.id === topId && (
-                      <span className="ml-2 rounded bg-red-500/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-red-300">
-                        Top
-                      </span>
-                    )}
+                  <span className="min-w-0">
+                    <span className="line-clamp-2 font-medium text-ink group-hover:text-cobalt">
+                      {v.title}
+                      {v.id === topId && (
+                        <span className="ml-2 rounded bg-tally px-1.5 py-0.5 text-[11px] font-semibold text-white">Top</span>
+                      )}
+                    </span>
+                    <span className="text-xs text-graphite sm:hidden">{timeAgo(v.published_at)}</span>
                   </span>
                 </a>
               </td>
-              <td className="px-3 py-2 text-right text-zinc-400">{timeAgo(v.published_at)}</td>
-              <td className="px-3 py-2 text-right text-zinc-400 tabular-nums">{duration(v.duration_seconds)}</td>
-              <td className="px-3 py-2 text-right tabular-nums">{compact(v.views)}</td>
-              <td className="px-3 py-2 text-right tabular-nums text-zinc-400">{v.likes == null ? "Hidden" : compact(v.likes)}</td>
-              <td className="px-3 py-2 text-right tabular-nums">{pct(v.engagement_rate)}</td>
+              <td className="hidden px-3 py-2.5 text-right whitespace-nowrap text-graphite sm:table-cell">
+                {timeAgo(v.published_at)}
+              </td>
+              <td className="hidden px-3 py-2.5 text-right text-graphite md:table-cell">{duration(v.duration_seconds)}</td>
+              <td className="px-2 py-2.5 text-right font-semibold text-ink sm:px-3">{compact(v.views)}</td>
+              <td className="hidden px-3 py-2.5 text-right text-graphite md:table-cell">
+                {v.likes == null ? "Hidden" : compact(v.likes)}
+              </td>
+              <td className="px-2 py-2.5 text-right text-ink sm:px-3">{pct(v.engagement_rate)}</td>
             </tr>
           ))}
         </tbody>

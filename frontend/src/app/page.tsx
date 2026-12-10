@@ -1,46 +1,46 @@
 import HomeSearch from "@/components/HomeSearch";
 
-const FEATURES = [
+const WHAT_YOU_GET = [
   {
-    title: "Any channel, one search",
-    body: "Paste a name, an @handle or a YouTube link. See subscribers, views, upload pace, engagement and the last 20 uploads.",
+    title: "Look up a channel",
+    body: "Subscribers, total views, upload pace, engagement and how each of the last 20 uploads performed.",
   },
   {
-    title: "Side-by-side comparison",
-    body: "Put up to four channels next to each other. The leader on every metric is highlighted.",
+    title: "Compare up to four",
+    body: "Put channels side by side. The leader on each measure is marked.",
   },
   {
-    title: "Growth you can't get from YouTube",
-    body: "The API only reports today's totals. ChannelLens saves a snapshot every day, so your watchlist builds real history.",
+    title: "Track growth daily",
+    body: "YouTube only reports today's totals. Add a channel to your watchlist and ChannelLens records its numbers every day.",
   },
 ];
 
 export default function Home() {
   return (
-    <div className="space-y-14 py-6">
-      <section className="mx-auto max-w-2xl text-center">
-        <p className="mb-3 inline-block rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-xs text-red-200">
-          YouTube channel analytics
-        </p>
-        <h1 className="text-4xl font-semibold tracking-tight text-zinc-50 sm:text-5xl">
-          See how a channel is <span className="text-red-400">really</span> doing.
+    <div className="py-4 sm:py-10">
+      <section className="max-w-3xl">
+        <h1 className="wide text-[2.25rem] leading-[1.05] font-bold tracking-tight text-ink sm:text-[3.5rem]">
+          Look up any YouTube channel.
         </h1>
-        <p className="mt-4 text-zinc-400">
-          Stats, engagement, upload habits and growth over time, for any public channel.
+        <p className="mt-4 max-w-xl text-lg leading-relaxed text-graphite">
+          Paste a name, an @handle or a channel link to see how the channel and its recent uploads are doing.
         </p>
-        <div className="mt-8 text-left">
+        <div className="mt-8">
           <HomeSearch />
         </div>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-3">
-        {FEATURES.map((f) => (
-          <div key={f.title} className="card p-5">
-            <h2 className="font-semibold text-zinc-100">{f.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-400">{f.body}</p>
+      <dl className="mt-16 grid border-t border-rule sm:grid-cols-3">
+        {WHAT_YOU_GET.map((f, i) => (
+          <div
+            key={f.title}
+            className={`py-6 sm:pr-8 ${i > 0 ? "border-t border-rule sm:border-t-0 sm:border-l sm:pl-8" : ""}`}
+          >
+            <dt className="font-semibold text-ink">{f.title}</dt>
+            <dd className="mt-2 max-w-sm text-sm leading-relaxed text-graphite">{f.body}</dd>
           </div>
         ))}
-      </section>
+      </dl>
     </div>
   );
 }

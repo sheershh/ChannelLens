@@ -1,45 +1,56 @@
+type DeltaBadge = { text: string; positive: boolean | null };
+
+/**
+ * One figure in a stat band: the number first, its label underneath.
+ * `size="lg"` is for the four headline figures, `"sm"` for the supporting ones.
+ */
 export default function StatCard({
   label,
   value,
   hint,
   delta,
+  size = "lg",
 }: {
   label: string;
   value: string;
   hint?: string;
-  delta?: { text: string; positive: boolean | null };
+  delta?: DeltaBadge;
+  size?: "lg" | "sm";
 }) {
   return (
-    <div className="card p-4">
-      <div className="text-xs uppercase tracking-wide text-zinc-500">{label}</div>
-      <div className="mt-1 flex items-baseline gap-2">
-        <span className="text-2xl font-semibold text-zinc-50 tabular-nums">{value}</span>
-        {delta && (
-          <span
-            className={`text-xs font-medium tabular-nums ${
-              delta.positive === null ? "text-zinc-400" : delta.positive ? "text-emerald-400" : "text-red-400"
-            }`}
-          >
-            {delta.text}
-          </span>
-        )}
+    <div className="min-w-0">
+      <div className={`wide font-bold text-ink ${size === "lg" ? "text-[1.75rem] sm:text-[2.125rem]" : "text-lg sm:text-xl"} leading-tight`}>
+        {value}
       </div>
-      {hint && <div className="mt-1 text-xs text-zinc-500">{hint}</div>}
+      <div className="mt-1 text-sm font-medium text-ink">{label}</div>
+      {delta && (
+        <div
+          className={`text-xs font-semibold ${
+            delta.positive === null ? "text-graphite" : delta.positive ? "text-positive" : "text-negative"
+          }`}
+        >
+          {delta.text}
+        </div>
+      )}
+      {hint && <div className="mt-0.5 text-xs text-graphite">{hint}</div>}
     </div>
   );
 }
 
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div className={`animate-pulse rounded-xl bg-white/5 ${className}`} />;
+  return <div className={`animate-pulse rounded-lg bg-rule-soft ${className}`} />;
 }
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="card flex items-center justify-between gap-4 border-red-500/30 p-4 text-sm text-red-200">
+    <div
+      role="alert"
+      className="flex items-center justify-between gap-4 rounded-lg border border-tally/40 bg-tally-soft p-4 text-sm text-ink"
+    >
       <span>{message}</span>
       {onRetry && (
         <button className="btn btn-ghost" onClick={onRetry}>
-          Retry
+          Try again
         </button>
       )}
     </div>

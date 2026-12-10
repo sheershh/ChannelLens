@@ -33,13 +33,13 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   return (
     <div className="card mx-auto w-full max-w-sm p-6">
-      <h1 className="text-xl font-semibold text-zinc-50">{isLogin ? "Sign in" : "Create your account"}</h1>
-      <p className="mt-1 text-sm text-zinc-400">
+      <h1 className="wide text-xl font-bold text-ink">{isLogin ? "Sign in" : "Create your account"}</h1>
+      <p className="mt-1 text-sm text-graphite">
         {isLogin ? "Welcome back." : "Free. Save channels and track their growth every day."}
       </p>
       <form className="mt-5 space-y-3" onSubmit={onSubmit}>
         <label className="block text-sm">
-          <span className="text-zinc-300">Email</span>
+          <span className="font-medium text-ink">Email</span>
           <input
             className="input mt-1"
             type="email"
@@ -50,7 +50,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
           />
         </label>
         <label className="block text-sm">
-          <span className="text-zinc-300">Password</span>
+          <span className="font-medium text-ink">Password</span>
           <input
             className="input mt-1"
             type="password"
@@ -61,10 +61,10 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          {!isLogin && <span className="mt-1 block text-xs text-zinc-500">At least 8 characters.</span>}
+          {!isLogin && <span className="mt-1 block text-xs text-graphite">At least 8 characters.</span>}
         </label>
         {error && (
-          <p role="alert" className="text-sm text-red-300">
+          <p role="alert" className="text-sm text-negative">
             {error}
           </p>
         )}
@@ -72,11 +72,11 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
           {busy ? "Please wait…" : isLogin ? "Sign in" : "Create account"}
         </button>
       </form>
-      <p className="mt-4 text-center text-sm text-zinc-400">
+      <p className="mt-4 text-center text-sm text-graphite">
         {isLogin ? "New here? " : "Already have an account? "}
         <Link
           href={`${isLogin ? "/register" : "/login"}?next=${encodeURIComponent(next)}`}
-          className="text-red-300 hover:text-red-200"
+          className="font-medium text-cobalt hover:text-cobalt-deep"
         >
           {isLogin ? "Create an account" : "Sign in"}
         </Link>

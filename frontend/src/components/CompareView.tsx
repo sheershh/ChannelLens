@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, explain } from "@/lib/api";
-import { compact, leaderIndex, pct, share, signed } from "@/lib/format";
+import { compact, full, leaderIndex, pct, share, signed } from "@/lib/format";
 import type { ChannelReport, Snapshot } from "@/lib/types";
 import { parseIds } from "@/lib/url";
 import { useApi } from "@/lib/useApi";
@@ -25,7 +25,7 @@ const ROWS: { label: string; get: (r: Report) => number | null; fmt: (n: number 
   { label: "Uploads per week", get: (r) => r.summary.uploads_per_week, fmt: (n) => (n == null ? "—" : String(n)) },
   { label: "Short-form share", get: (r) => r.summary.short_form_share, fmt: share, neutral: true },
   { label: "Subscribers, last 30 days", get: (r) => r.growth.d30?.subscribers ?? null, fmt: signed },
-  { label: "Views per subscriber", get: (r) => (r.channel.subscribers ? r.channel.views / r.channel.subscribers : null), fmt: (n) => (n == null ? "—" : n.toFixed(0)) },
+  { label: "Views per subscriber", get: (r) => (r.channel.subscribers ? r.channel.views / r.channel.subscribers : null), fmt: (n) => full(n == null ? null : Math.round(n)) },
 ];
 
 export default function CompareView() {
@@ -68,32 +68,31 @@ export default function CompareView() {
     .filter((s) => s.snapshots.length >= 2);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold text-zinc-50">Compare channels</h1>
-        <p className="mt-1 text-sm text-zinc-400">Pick 2 to 4 channels. Their stats come back in a single YouTube API call.</p>
+        <h1 className="wide text-[1.75rem] leading-tight font-bold text-ink sm:text-[2.25rem]">Compare channels</h1>
+        <p className="mt-2 text-graphite">Pick 2 to 4 channels to see them side by side.</p>
       </div>
 
-      <section className="card space-y-4 p-5">
+      <section className="card space-y-4 p-5 sm:p-6">
         <div className="flex flex-wrap gap-2">
           {ids.map((id, i) => (
             <span
               key={id}
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 py-1 pl-3 pr-1 text-sm"
-              style={{ borderColor: SERIES_COLORS[i] + "80" }}
+              className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-rule bg-panel py-1 pr-1 pl-3 text-sm font-medium text-ink"
             >
-              <span className="h-2 w-2 rounded-full" style={{ background: SERIES_COLORS[i] }} />
+              <span className="h-2.5 w-2.5 rounded-full" style={{ background: SERIES_COLORS[i] }} aria-hidden />
               {nameOf(id)}
               <button
                 aria-label={`Remove ${nameOf(id)}`}
-                className="rounded-full px-2 text-zinc-400 hover:bg-white/10 hover:text-white"
+                className="min-h-7 min-w-7 rounded-md text-graphite hover:bg-paper hover:text-ink"
                 onClick={() => setIds(ids.filter((x) => x !== id))}
               >
                 ×
               </button>
             </span>
           ))}
-          {ids.length === 0 && <span className="text-sm text-zinc-500">No channels picked yet.</span>}
+          {ids.length === 0 && <span className="text-sm text-graphite">No channels picked yet. Search for the first one below.</span>}
         </div>
         {ids.length < 4 && (
           <SearchBox
@@ -109,23 +108,27 @@ export default function CompareView() {
         )}
       </section>
 
-      {!ready && ids.length === 1 && <p className="text-sm text-zinc-400">Add one more channel to compare.</p>}
+      {!ready && ids.length === 1 && <p className="text-sm text-graphite">Add one more channel to compare.</p>}
       {result.error && <ErrorBox message={explain(result.error)} onRetry={result.reload} />}
       {ready && !result.data && !result.error && <Skeleton className="h-96" />}
 
       {reports.length >= 2 && (
         <>
-          <section className="card overflow-x-auto p-2 sm:p-4">
-            <table className="w-full min-w-[560px] text-sm">
+          <section className="card relative overflow-x-auto px-2 py-2 sm:px-4">
+            <table className="w-full text-sm" style={{ minWidth: 140 + reports.length * 100 }}>
               <thead>
-                <tr className="border-b border-white/10">
-                  <th className="px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-zinc-500">Metric</th>
+                <tr className="border-b border-rule">
+                  <th className="px-2 py-3 text-left font-medium text-graphite sm:px-3">Measure</th>
                   {reports.map((r, i) => (
-                    <th key={r.channel.id} className="px-3 py-3 text-right">
-                      <Link href={`/channel/${r.channel.id}`} className="inline-flex items-center gap-2 hover:text-white">
-                        <Avatar src={r.channel.thumbnail_url} name={r.channel.title} size={24} />
-                        <span className="font-medium" style={{ color: SERIES_COLORS[i] }}>
-                          {r.channel.title}
+                    <th key={r.channel.id} className="px-2 py-3 text-right align-bottom sm:px-3">
+                      <Link href={`/channel/${r.channel.id}`} className="inline-flex items-center gap-2 hover:underline">
+                        <span className="hidden sm:contents">
+                          <Avatar src={r.channel.thumbnail_url} name={r.channel.title} size={24} />
+                        </span>
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: SERIES_COLORS[i] }} aria-hidden />
+                        <span className="font-semibold text-ink">
+                          {/* Non-breaking hyphens so "T-Series" doesn't split across lines. */}
+                          {r.channel.title.replace(/-/g, "\u2011")}
                         </span>
                       </Link>
                     </th>
@@ -137,13 +140,16 @@ export default function CompareView() {
                   const values = reports.map(row.get);
                   const lead = row.neutral ? null : leaderIndex(values);
                   return (
-                    <tr key={row.label} className="border-b border-white/5">
-                      <td className="px-3 py-2.5 text-zinc-400">{row.label}</td>
+                    <tr key={row.label} className="border-b border-rule-soft last:border-b-0">
+                      <td className="px-2 py-2.5 text-graphite sm:px-3">{row.label}</td>
                       {values.map((v, i) => (
                         <td
                           key={i}
-                          className={`px-3 py-2.5 text-right tabular-nums ${i === lead ? "font-semibold text-emerald-300" : "text-zinc-200"}`}
+                          className={`px-2 py-2.5 text-right whitespace-nowrap sm:px-3 ${i === lead ? "font-bold text-ink" : "text-graphite"}`}
                         >
+                          {i === lead && (
+                            <span className="mr-1.5 inline-block h-1.5 w-1.5 -translate-y-0.5 rounded-full bg-cobalt" aria-hidden />
+                          )}
                           {row.fmt(v)}
                           {i === lead && <span className="sr-only"> (leader)</span>}
                         </td>
@@ -156,28 +162,28 @@ export default function CompareView() {
           </section>
 
           <section className="grid gap-6 lg:grid-cols-2">
-            <div className="card p-5">
-              <h2 className="mb-2 font-semibold text-zinc-100">Average views per upload</h2>
+            <div className="card p-5 sm:p-6">
+              <h2 className="mb-3 text-lg font-semibold text-ink">Views per upload</h2>
               <CompareBarChart rows={reports.map((r) => ({ name: r.channel.title, value: r.summary.avg_views }))} />
             </div>
-            <div className="card p-5">
-              <h2 className="mb-2 font-semibold text-zinc-100">Engagement rate</h2>
+            <div className="card p-5 sm:p-6">
+              <h2 className="mb-3 text-lg font-semibold text-ink">Engagement</h2>
               <CompareBarChart
                 rows={reports.map((r) => ({ name: r.channel.title, value: r.summary.engagement_rate }))}
-                format={(n) => `${n.toFixed(1)}%`}
+                format={(n) => `${n.toFixed(2)}%`}
               />
             </div>
           </section>
 
-          <section className="card p-5">
-            <h2 className="font-semibold text-zinc-100">Subscriber growth, last 90 days</h2>
-            <p className="mb-3 text-xs text-zinc-500">
+          <section className="card p-5 sm:p-6">
+            <h2 className="text-lg font-semibold text-ink">Subscriber growth, last 90 days</h2>
+            <p className="mb-4 text-sm text-graphite">
               Percent change from each channel&apos;s first snapshot, so big and small channels fit on one chart.
             </p>
             {growthSeries.length >= 1 ? (
               <CompareGrowthChart series={growthSeries} />
             ) : (
-              <p className="rounded-xl border border-dashed border-white/10 p-6 text-center text-sm text-zinc-400">
+              <p className="rounded-lg border border-dashed border-rule p-6 text-sm text-graphite">
                 No history yet. Growth appears once these channels have been on a watchlist for a couple of days.
               </p>
             )}

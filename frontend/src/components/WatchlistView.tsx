@@ -23,8 +23,8 @@ export default function WatchlistView() {
   if (!user) {
     return (
       <div className="card mx-auto max-w-lg p-8 text-center">
-        <h1 className="text-xl font-semibold text-zinc-50">Your watchlist</h1>
-        <p className="mt-2 text-sm text-zinc-400">
+        <h1 className="wide text-xl font-bold text-ink">Your watchlist</h1>
+        <p className="mt-2 text-sm leading-relaxed text-graphite">
           Sign in to save channels. ChannelLens records their subscribers and views every day so you can see how they
           grow.
         </p>
@@ -66,11 +66,11 @@ export default function WatchlistView() {
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : s.length < 4 ? [...s, id] : s));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-zinc-50">Watchlist</h1>
-          <p className="mt-1 text-sm text-zinc-400">Refreshed automatically once a day. Tick 2 to 4 channels to compare them.</p>
+          <h1 className="wide text-[1.75rem] leading-tight font-bold text-ink sm:text-[2.25rem]">Watchlist</h1>
+          <p className="mt-2 text-graphite">Refreshed automatically once a day. Tick 2 to 4 channels to compare them.</p>
         </div>
         <button
           className="btn btn-primary"
@@ -81,7 +81,7 @@ export default function WatchlistView() {
         </button>
       </div>
 
-      <div className="card p-5">
+      <div className="card p-5 sm:p-6">
         <SearchBox
           pickSingle
           buttonLabel="Add"
@@ -95,47 +95,47 @@ export default function WatchlistView() {
       {list.error && <ErrorBox message={explain(list.error)} onRetry={list.reload} />}
       {!list.data && !list.error && <Skeleton className="h-40" />}
       {list.data && items.length === 0 && (
-        <p className="rounded-xl border border-dashed border-white/10 p-8 text-center text-sm text-zinc-400">
+        <p className="rounded-lg border border-dashed border-rule p-8 text-center text-sm text-graphite">
           Nothing here yet. Add a channel above, or use &quot;Add to watchlist&quot; on any channel page.
         </p>
       )}
 
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
-          <li key={item.channel_id} className={`card p-4 ${selected.includes(item.channel_id) ? "border-red-400/50" : ""}`}>
+          <li key={item.channel_id} className={`card p-4 transition-colors ${selected.includes(item.channel_id) ? "border-cobalt ring-1 ring-cobalt" : ""}`}>
             <div className="flex items-start gap-3">
               <input
                 type="checkbox"
-                className="mt-1 h-4 w-4 accent-red-500"
+                className="mt-1 h-4 w-4 accent-[#2445c8]"
                 checked={selected.includes(item.channel_id)}
                 onChange={() => toggle(item.channel_id)}
                 aria-label={`Select ${item.title} for comparison`}
               />
               <Avatar src={item.thumbnail_url} name={item.title} size={44} />
               <div className="min-w-0 flex-1">
-                <Link href={`/channel/${item.channel_id}`} className="block truncate font-medium text-zinc-100 hover:text-white">
+                <Link href={`/channel/${item.channel_id}`} className="block truncate font-semibold text-ink hover:text-cobalt">
                   {item.title}
                 </Link>
-                <div className="text-xs text-zinc-500">{item.handle}</div>
+                <div className="text-xs text-graphite">{item.handle}</div>
               </div>
             </div>
-            <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+            <dl className="mt-4 grid grid-cols-3 divide-x divide-rule-soft border-y border-rule-soft">
               {(
                 [
-                  ["Subs", item.latest?.subscribers],
+                  ["Subscribers", item.latest?.subscribers],
                   ["Views", item.latest?.views],
                   ["Videos", item.latest?.videos],
                 ] as const
               ).map(([k, v]) => (
-                <div key={k} className="rounded-lg bg-white/[0.03] py-2">
-                  <dt className="text-[10px] uppercase tracking-wide text-zinc-500">{k}</dt>
-                  <dd className="font-semibold tabular-nums text-zinc-100">{v === null && k === "Subs" ? "Hidden" : compact(v)}</dd>
+                <div key={k} className="flex flex-col-reverse px-2 py-2.5 first:pl-0">
+                  <dt className="text-xs text-graphite">{k}</dt>
+                  <dd className="wide text-lg font-bold text-ink">{v === null && k === "Subscribers" ? "Hidden" : compact(v)}</dd>
                 </div>
               ))}
             </dl>
-            <div className="mt-3 flex items-center justify-between text-xs text-zinc-500">
+            <div className="mt-3 flex items-center justify-between text-xs text-graphite">
               <span>Added {timeAgo(item.added_at)}</span>
-              <button className="text-zinc-400 hover:text-red-300" onClick={() => remove(item.channel_id)}>
+              <button className="min-h-8 px-1 font-medium text-graphite hover:text-negative" onClick={() => remove(item.channel_id)}>
                 Remove
               </button>
             </div>
