@@ -75,7 +75,7 @@ flowchart LR
 | Suite | Tool | Count |
 |---|---|---|
 | Backend: API, quota and cache accounting, auth, jobs | pytest, on SQLite and PostgreSQL | 61 |
-| Frontend: formatting, API client, components | Vitest + Testing Library | 49 |
+| Frontend: formatting, API client, components | Vitest + Testing Library | 51 |
 | End to end: search → dashboard → sign up → watchlist → compare | Playwright (desktop + mobile) | 9 |
 
 The backend tests run against a fake YouTube API plugged in through `httpx.MockTransport`. Each
